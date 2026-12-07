@@ -7,10 +7,10 @@ Manual QA: веб, мобильные приложения (Android, iOS), REST 
 
 | Папка | Что внутри | Объект тестирования |
 |---|---|---|
-| [web-testing](web-testing) | чек-лист, тест-кейсы, баг-репорты | [Swag Labs (saucedemo.com)](https://www.saucedemo.com) — учебный интернет-магазин |
+| [web-testing](web-testing) | чек-лист с результатами прогона, 10 тест-кейсов, 10 баг-репортов | [Swag Labs (saucedemo.com)](https://www.saucedemo.com) — учебный интернет-магазин |
 | [mobile-testing](mobile-testing) | чек-лист для мобильного приложения, баг-репорты | мобильное приложение сервиса доставки |
-| [api-testing](api-testing) | коллекция Postman с тестами | [Restful Booker API](https://restful-booker.herokuapp.com/apidoc/index.html) |
-| [sql](sql) | SQL-запросы для проверки данных | учебная схема интернет-магазина |
+| [api-testing](api-testing) | коллекция Postman с тестами, результаты прогона, 6 найденных дефектов API | [Restful Booker API](https://restful-booker.herokuapp.com/apidoc/index.html) |
+| [sql](sql) | 15 проверочных SQL-запросов и [результаты прогона](sql/results.md) | учебная база SQLite с заложенными дефектами |
 
 ## Инструменты
 Chrome DevTools (Network, Console) · Postman · Swagger · SQL · Android / iOS · Google Sheets
