@@ -1,0 +1,93 @@
+-- SQL-запросы для проверки данных интернет-магазина
+-- Схема: users(id, name, phone, created_at)
+--        orders(id, user_id, status, total, created_at)
+--        order_items(id, order_id, product_id, qty, price)
+--        products(id, name, price, is_active)
+--        payments(id, order_id, amount, status, paid_at)
+
+-- 1. Заказы конкретного пользователя, новые сверху
+SELECT id, status, total, created_at
+FROM orders
+WHERE user_id = 42
+ORDER BY created_at DESC;
+
+-- 2. Найти пользователя по номеру телефона (проверка после регистрации)
+SELECT * FROM users WHERE phone = '+77010000000';
+
+-- 3. Дубли телефонов (регистрация не должна их допускать)
+SELECT phone, COUNT(*) AS cnt
+FROM users
+GROUP BY phone
+HAVING COUNT(*) > 1;
+
+-- 4. Оплаченные заказы без успешного платежа
+SELECT o.id, o.status
+FROM orders o
+LEFT JOIN payments p ON p.order_id = o.id AND p.status = 'success'
+WHERE o.status = 'paid' AND p.id IS NULL;
+
+-- 5. Сумма заказа не совпадает с суммой позиций
+SELECT o.id, o.total, SUM(oi.qty * oi.price) AS items_sum
+FROM orders o
+JOIN order_items oi ON oi.order_id = o.id
+GROUP BY o.id, o.total
+HAVING o.total <> SUM(oi.qty * oi.price);
+
+-- 6. Сумма платежа не совпадает с суммой заказа
+SELECT o.id, o.total, p.amount
+FROM orders o
+JOIN payments p ON p.order_id = o.id
+WHERE p.status = 'success' AND p.amount <> o.total;
+
+-- 7. Заказы с неактивными (снятыми с продажи) товарами
+SELECT DISTINCT oi.order_id, pr.name
+FROM order_items oi
+JOIN products pr ON pr.id = oi.product_id
+WHERE pr.is_active = FALSE;
+
+-- 8. Позиции с некорректным количеством или ценой
+SELECT * FROM order_items WHERE qty <= 0 OR price < 0;
+
+-- 9. Заказы без позиций
+SELECT o.id
+FROM orders o
+LEFT JOIN order_items oi ON oi.order_id = o.id
+WHERE oi.id IS NULL;
+
+-- 10. Количество заказов по статусам за последние 7 дней
+SELECT status, COUNT(*) AS cnt
+FROM orders
+WHERE created_at >= CURRENT_DATE - INTERVAL '7 days'
+GROUP BY status
+ORDER BY cnt DESC;
+
+-- 11. Топ-5 товаров по количеству продаж
+SELECT pr.name, SUM(oi.qty) AS sold
+FROM order_items oi
+JOIN products pr ON pr.id = oi.product_id
+GROUP BY pr.name
+ORDER BY sold DESC
+LIMIT 5;
+
+-- 12. Пользователи без единого заказа
+SELECT u.id, u.name
+FROM users u
+LEFT JOIN orders o ON o.user_id = u.id
+WHERE o.id IS NULL;
+
+-- 13. Заказ «завис» в статусе new дольше суток
+SELECT id, created_at
+FROM orders
+WHERE status = 'new' AND created_at < NOW() - INTERVAL '1 day';
+
+-- 14. Цена в позиции отличается от текущей цены товара (проверка, что цена фиксируется на момент заказа)
+SELECT oi.order_id, pr.name, oi.price AS price_in_order, pr.price AS current_price
+FROM order_items oi
+JOIN products pr ON pr.id = oi.product_id
+WHERE oi.price <> pr.price;
+
+-- 15. Средний чек по пользователям с 3+ заказами
+SELECT user_id, COUNT(*) AS orders_cnt, ROUND(AVG(total), 2) AS avg_total
+FROM orders
+GROUP BY user_id
+HAVING COUNT(*) >= 3;
