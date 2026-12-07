@@ -1,4 +1,5 @@
--- SQL-запросы для проверки данных интернет-магазина
+-- SQL-запросы для проверки данных интернет-магазина (диалект SQLite)
+-- Схема и тестовые данные: schema_and_data.sql · результаты прогона: results.md
 -- Схема: users(id, name, phone, created_at)
 --        orders(id, user_id, status, total, created_at)
 --        order_items(id, order_id, product_id, qty, price)
@@ -8,11 +9,11 @@
 -- 1. Заказы конкретного пользователя, новые сверху
 SELECT id, status, total, created_at
 FROM orders
-WHERE user_id = 42
+WHERE user_id = 1
 ORDER BY created_at DESC;
 
 -- 2. Найти пользователя по номеру телефона (проверка после регистрации)
-SELECT * FROM users WHERE phone = '+77010000000';
+SELECT id, name, phone FROM users WHERE phone = '+77010000005';
 
 -- 3. Дубли телефонов (регистрация не должна их допускать)
 SELECT phone, COUNT(*) AS cnt
@@ -43,7 +44,7 @@ WHERE p.status = 'success' AND p.amount <> o.total;
 SELECT DISTINCT oi.order_id, pr.name
 FROM order_items oi
 JOIN products pr ON pr.id = oi.product_id
-WHERE pr.is_active = FALSE;
+WHERE pr.is_active = 0;
 
 -- 8. Позиции с некорректным количеством или ценой
 SELECT * FROM order_items WHERE qty <= 0 OR price < 0;
@@ -57,7 +58,7 @@ WHERE oi.id IS NULL;
 -- 10. Количество заказов по статусам за последние 7 дней
 SELECT status, COUNT(*) AS cnt
 FROM orders
-WHERE created_at >= CURRENT_DATE - INTERVAL '7 days'
+WHERE created_at >= datetime('now', '-7 days')
 GROUP BY status
 ORDER BY cnt DESC;
 
@@ -78,7 +79,7 @@ WHERE o.id IS NULL;
 -- 13. Заказ «завис» в статусе new дольше суток
 SELECT id, created_at
 FROM orders
-WHERE status = 'new' AND created_at < NOW() - INTERVAL '1 day';
+WHERE status = 'new' AND created_at < datetime('now', '-1 day');
 
 -- 14. Цена в позиции отличается от текущей цены товара (проверка, что цена фиксируется на момент заказа)
 SELECT oi.order_id, pr.name, oi.price AS price_in_order, pr.price AS current_price
