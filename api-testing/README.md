@@ -6,6 +6,14 @@ API: https://restful-booker.herokuapp.com · документация: https://r
 1. Postman → Import → `restful-booker.postman_collection.json`.
 2. Запустить коллекцию целиком (Run collection): запросы идут по порядку, токен и `bookingid` сохраняются в переменные коллекции автоматически.
 
+## Запуск из командной строки (Newman)
+```bash
+npx newman run api-testing/restful-booker.postman_collection.json
+```
+Последний локальный прогон: 9 запросов, 24 проверки, 0 ошибок.
+
+Та же команда автоматически запускается в [GitHub Actions](https://github.com/dandary/qa-portfolio/actions/workflows/api-tests.yml) при каждом изменении коллекции и раз в неделю — так видно, что API по-прежнему отвечает как ожидается. JUnit-отчёт прогона сохраняется как артефакт.
+
 ## Что покрыто и результат прогона (декабрь 2026)
 | # | Запрос | Проверки | Результат |
 |---|---|---|---|
