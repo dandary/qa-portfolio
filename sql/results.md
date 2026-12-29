@@ -172,3 +172,70 @@ HAVING COUNT(*) >= 3;
 | user_id | orders_cnt | avg_total |
 |---|---|---|
 | 1 | 3 | 28.65 |
+
+### 16. Количество заказов у каждого пользователя, включая тех, у кого заказов нет
+```sql
+SELECT u.name, COUNT(o.id) AS orders_count
+FROM users u
+LEFT JOIN orders o ON u.id = o.user_id
+GROUP BY u.id, u.name;
+```
+| name | orders_count |
+|---|---|
+| Айгерим | 3 |
+| Данияр | 2 |
+| Ольга | 2 |
+| Ержан | 1 |
+| Мария | 0 |
+
+### 17. Пользователи с суммой оплаченных и доставленных заказов больше 50
+```sql
+SELECT u.name, ROUND(SUM(o.total), 2) AS total_amount
+FROM users u
+JOIN orders o ON u.id = o.user_id
+WHERE o.status IN ('paid', 'delivered')
+GROUP BY u.id, u.name
+HAVING SUM(o.total) > 50;
+```
+| name | total_amount |
+|---|---|
+| Айгерим | 85.96 |
+| Данияр | 79.99 |
+
+### 18. Заказы дороже среднего чека
+```sql
+SELECT id, total
+FROM orders
+WHERE total > (SELECT AVG(total) FROM orders);
+```
+| id | total |
+|---|---|
+| 101 | 39.98 |
+| 103 | 29.99 |
+| 104 | 49.99 |
+| 105 | 30 |
+
+### 19. Дата последнего заказа каждого пользователя, новые сверху
+```sql
+SELECT u.name, MAX(o.created_at) AS last_order_date
+FROM users u
+INNER JOIN orders o ON u.id = o.user_id
+GROUP BY u.id, u.name
+ORDER BY last_order_date DESC;
+```
+| name | last_order_date |
+|---|---|
+| Ольга | … |
+| Айгерим | … |
+| Данияр | … |
+| Ержан | … |
+
+### 20. Вторая по величине цена товара
+```sql
+SELECT MAX(price) AS second_highest_price
+FROM products
+WHERE price < (SELECT MAX(price) FROM products);
+```
+| second_highest_price |
+|---|
+| 29.99 |

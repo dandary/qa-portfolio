@@ -92,3 +92,34 @@ SELECT user_id, COUNT(*) AS orders_cnt, ROUND(AVG(total), 2) AS avg_total
 FROM orders
 GROUP BY user_id
 HAVING COUNT(*) >= 3;
+
+-- 16. Количество заказов у каждого пользователя, включая тех, у кого заказов нет
+SELECT u.name, COUNT(o.id) AS orders_count
+FROM users u
+LEFT JOIN orders o ON u.id = o.user_id
+GROUP BY u.id, u.name;
+
+-- 17. Пользователи с суммой оплаченных и доставленных заказов больше 50
+SELECT u.name, ROUND(SUM(o.total), 2) AS total_amount
+FROM users u
+JOIN orders o ON u.id = o.user_id
+WHERE o.status IN ('paid', 'delivered')
+GROUP BY u.id, u.name
+HAVING SUM(o.total) > 50;
+
+-- 18. Заказы дороже среднего чека
+SELECT id, total
+FROM orders
+WHERE total > (SELECT AVG(total) FROM orders);
+
+-- 19. Дата последнего заказа каждого пользователя, новые сверху
+SELECT u.name, MAX(o.created_at) AS last_order_date
+FROM users u
+INNER JOIN orders o ON u.id = o.user_id
+GROUP BY u.id, u.name
+ORDER BY last_order_date DESC;
+
+-- 20. Вторая по величине цена товара
+SELECT MAX(price) AS second_highest_price
+FROM products
+WHERE price < (SELECT MAX(price) FROM products);
